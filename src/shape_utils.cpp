@@ -83,7 +83,9 @@ std::optional<int> RequireIntegerAtLeast(double d, int min_value) {
         return Circle{{v[0], v[1]}, v[2]};
 */
 std::optional<Shape> MakeCircle(const std::vector<double> &v) {
-    // Ваш код здесь
+    return RequireSize(v, 3).and_then([&](const auto &) { return RequirePositive(v[2]); }).transform([&](double r) {
+        return Shape{Circle{{v[0], v[1]}, r}};
+    });
 }
 
 /**
@@ -93,7 +95,7 @@ std::optional<Shape> MakeCircle(const std::vector<double> &v) {
         return Line{{v[0], v[1]}, {v[2], v[3]}};
 */
 std::optional<Shape> MakeLine(const std::vector<double> &v) {
-    // Ваш код здесь
+    return RequireSize(v, 4).transform([&](const auto &) { return Shape{Line{{v[0], v[1]}, {v[2], v[3]}}}; });
 }
 
 /**
@@ -103,7 +105,8 @@ std::optional<Shape> MakeLine(const std::vector<double> &v) {
         return Triangle{{v[0], v[1]}, {v[2], v[3]}, {v[4], v[5]}};
 */
 std::optional<Shape> MakeTriangle(const std::vector<double> &v) {
-    // Ваш код здесь
+    return RequireSize(v, 6).transform(
+        [&](const auto &) { return Shape{Triangle{{v[0], v[1]}, {v[2], v[3]}, {v[4], v[5]}}}; });
 }
 
 /**
@@ -114,7 +117,9 @@ std::optional<Shape> MakeTriangle(const std::vector<double> &v) {
         return Rectangle{{v[0], v[1]}, v[2], v[3]};
 */
 std::optional<Shape> MakeRectangle(const std::vector<double> &v) {
-    // Ваш код здесь
+    return RequireSize(v, 4).and_then([&](const auto &) { return RequirePositive(v[2]); }).and_then([&](double w) {
+        return RequirePositive(v[3]).transform([&, w](double h) { return Shape{Rectangle{{v[0], v[1]}, w, h}}; });
+    });
 }
 
 /**
@@ -129,7 +134,10 @@ std::optional<Shape> MakeRectangle(const std::vector<double> &v) {
         return RegularPolygon{{v[0], v[1]}, v[2], sides};
 */
 std::optional<Shape> MakePolygon(const std::vector<double> &v) {
-    // Ваш код здесь
+    return RequireSize(v, 4).and_then([&](const auto &) { return RequirePositive(v[2]); }).and_then([&](double r) {
+        return RequireIntegerAtLeast(v[3], 3).transform(
+            [&, r](int sides) { return Shape{RegularPolygon{{v[0], v[1]}, r, sides}}; });
+    });
 }
 
 // Парсинг одной фигуры
