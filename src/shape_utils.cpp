@@ -1,5 +1,7 @@
 #include "shape_utils.hpp"
+#include "queries.hpp"
 #include <functional>
+#include <ranges>
 
 namespace geometry::utils {
 // Разбивает строку на слова (по пробелам), игнорируя лишние пробелы
@@ -198,23 +200,29 @@ std::vector<Shape> ParseShapes(std::string_view input) {
 std::vector<std::pair<Shape, Shape>> FindAllCollisions(std::span<const Shape> shapes) {
     std::vector<std::pair<Shape, Shape>> collisions;
 
-    /*
-     * Используйте библиотеку ranges, чтобы найти все коллизии между фигурами методом BoundingBoxesOverlap
-     *
-     * Также используйте наиболее эффективный метод добавления объектов в collisions
-     */
+    auto indices = std::views::iota(0uz, shapes.size());
+
+    for (auto i : indices) {
+        for (auto j : std::views::iota(i + 1, shapes.size())) {
+            if (queries::BoundingBoxesOverlap(shapes[i], shapes[j])) {
+                collisions.emplace_back(shapes[i], shapes[j]);
+            }
+        }
+    }
 
     return collisions;
 }
 
 std::optional<size_t> FindHighestShape(std::span<const Shape> shapes) {
+    if (shapes.empty()) {
+        return std::nullopt;
+    }
 
-    /*
-     * Используйте библиотеку ranges, чтобы найти самую высокую фигуру
-     *
-     * Важно: использование ручной итерации по фигурам не разрешается
-     */
+    auto indices = std::views::iota(0uz, shapes.size());
 
-    return std::nullopt;
+    auto max_it = std::ranges::max_element(
+        indices, [&](size_t i, size_t j) { return queries::GetHeight(shapes[i]) < queries::GetHeight(shapes[j]); });
+
+    return *max_it;
 }
 }  // namespace geometry::utils
