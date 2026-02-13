@@ -11,9 +11,9 @@
 namespace geometry {
 
 /*
-* Добавьте к методам класса Point2D и Lines2DDyn все необходимые аттрибуты и спецификаторы
-* Важно: Возвращаемый тип и принимаемые аргументы менять не нужно
-*/
+ * Добавьте к методам класса Point2D и Lines2DDyn все необходимые аттрибуты и спецификаторы
+ * Важно: Возвращаемый тип и принимаемые аргументы менять не нужно
+ */
 struct Point2D {
     double x, y;
 
@@ -83,7 +83,8 @@ struct BoundingBox {
 
     [[nodiscard]] constexpr double Width() const noexcept { return max_x - min_x; }
     [[nodiscard]] constexpr double Height() const noexcept { return max_y - min_y; }
-    [[nodiscard]] constexpr Point2D Center() const noexcept { return {(min_x + max_x) / 2, (min_y + max_y) / 2}; }};
+    [[nodiscard]] constexpr Point2D Center() const noexcept { return {(min_x + max_x) / 2, (min_y + max_y) / 2}; }
+};
 
 struct Line {
     Point2D start, end;
@@ -287,17 +288,45 @@ struct std::formatter<std::vector<geometry::Point2D>> {
 
     constexpr auto parse(std::format_parse_context &ctx) {
         auto it = ctx.begin();
+        auto end = ctx.end();
 
-        /* ваш код здесь */
+        if (it != end && *it != '}') {
+            std::string_view spec(it, end - it);
+            if (spec.starts_with("new_line")) {
+                use_new_line = true;
+                it += 8;
+            }
+        }
+
+        if (it != end && *it != '}') {
+            throw std::format_error("Invalid format specifier for vector<Point2D>");
+        }
 
         return it;
     }
 
     template <typename FormatContext>
     auto format(const std::vector<geometry::Point2D> &v, FormatContext &ctx) {
+        auto out = ctx.out();
 
-        /* ваш код здесь */
-        return ctx.out();
+        if (use_new_line) {
+            for (const auto &p : v) {
+                out = std::format_to(out, "\t{}\n", p);
+            }
+        } else {
+            out = std::format_to(out, "[");
+            bool first = true;
+            for (const auto &p : v) {
+                if (!first) {
+                    out = std::format_to(out, ", ");
+                }
+                out = std::format_to(out, "{}", p);
+                first = false;
+            }
+            out = std::format_to(out, "]");
+        }
+
+        return out;
     }
 };
 
