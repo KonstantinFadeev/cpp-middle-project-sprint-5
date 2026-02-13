@@ -15,7 +15,12 @@ std::expected<std::vector<Point2D>, std::string> GrahamScan(std::span<Point2D> p
         return std::unexpected("At least three points are required for convex hull.");
     }
 
-    auto smallest = *std::min_element(points.begin(), points.end());
+    auto smallest_it = std::min_element(points.begin(), points.end(), [](const Point2D &a, const Point2D &b) {
+        return a.y < b.y || (a.y == b.y && a.x < b.x);
+    });
+
+    std::swap(*points.begin(), *smallest_it);
+    auto smallest = points[0];
 
     std::sort(points.begin() + 1, points.end(), [&smallest](const Point2D &p1, const Point2D &p2) {
         static const auto precision = 1e-10;

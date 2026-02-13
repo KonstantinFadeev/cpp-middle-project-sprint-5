@@ -92,8 +92,14 @@ void PerformExtraShapeAnalysis(std::span<const Shape> shapes) {
 }
 
 int main() {
-    std::vector<Shape> shapes = utils::ParseShapes("circle 0 0 1.5; line 1 2 3 4; polygon 0 0 2 5; triangle 0 0 1 0 "
-                                                   "0.5 1; polygon 0 0 1 2; badshape; circle 0 0 -1");
+    std::vector<Shape> shapes = utils::ParseShapes(
+        "circle 5 5 3; "
+        "line 0 0 10 10; "
+        "triangle 15 0 20 0 17.5 5; "
+        "rectangle 0 10 5 3; "
+        "polygon 25 5 4 6; "
+        "circle 15 15 2"
+    );
     std::println("Parsed {} shapes", shapes.size());
 
     for (auto i : views::iota(0uz, shapes.size())) {
